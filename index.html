@@ -3,284 +3,645 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Proposta MV-2026-0001 · MeuBess</title>
+  <title>Plataforma Interativa de Demonstração Técnica · MeuBess</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
     :root {
-      --green: #22c55e; --blue: #3b82f6; --purple: #a855f7; --bg: #0a0a0f;
-      --surface: #111118; --surface2: #1a1a24; --border: #ffffff0f;
-      --border2: #ffffff18; --text: #f0f0f5; --muted: #8888a0; --accent: #e8ff50;
+      --green: #22c55e;
+      --blue: #3b82f6;
+      --purple: #a855f7;
+      --gold: #f59e0b;
+      --bg: #0a0a0f;
+      --surface: #111118;
+      --surface2: #16161f;
+      --border: #ffffff0d;
+      --border2: #ffffff1a;
+      --text: #f0f0f5;
+      --muted: #8888a0;
+      --accent: #e8ff50;
     }
+
     html { scroll-behavior: smooth; }
-    body { background: var(--bg); color: var(--text); font-family: 'Inter', system-ui, -apple-system, sans-serif; font-size: 15px; line-height: 1.7; -webkit-font-smoothing: antialiased; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      font-size: 15px;
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+
     a { color: inherit; text-decoration: none; }
-    .topbar { position: fixed; top: 0; left: 0; right: 0; z-index: 100; display: flex; align-items: center; justify-content: space-between; padding: 14px 32px; background: rgba(10,10,15,0.85); backdrop-filter: blur(16px); border-bottom: 1px solid var(--border); }
-    .topbar-brand { font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
-    .topbar-badge { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; padding: 4px 12px; border-radius: 100px; background: var(--accent); color: #000; }
-    .hero { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 120px 24px 80px; position: relative; overflow: hidden; }
-    .hero::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 80% 50% at 50% -10%, #3b82f620 0%, transparent 60%), radial-gradient(ellipse 60% 40% at 80% 80%, #a855f710 0%, transparent 50%); pointer-events: none; }
-    .hero-label { display: inline-flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--border2); border-radius: 100px; padding: 6px 16px; margin-bottom: 32px; }
-    .hero-label span { color: var(--accent); }
-    .hero h1 { font-size: clamp(32px, 6vw, 72px); font-weight: 800; line-height: 1.08; letter-spacing: -.03em; max-width: 900px; margin-bottom: 24px; }
-    .hero h1 em { font-style: normal; background: linear-gradient(135deg, #3b82f6 0%, #a855f7 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-    .hero-sub { font-size: 17px; color: var(--muted); max-width: 560px; margin-bottom: 48px; }
-    .hero-meta { display: flex; gap: 32px; flex-wrap: wrap; justify-content: center; }
-    .hero-meta-item { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
-    .hero-meta-item strong { color: var(--text); }
-    .container { max-width: 960px; margin: 0 auto; padding: 0 24px; }
-    section { padding: 80px 0; border-top: 1px solid var(--border); }
-    .section-label { font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; }
-    .section-title { font-size: clamp(22px, 3.5vw, 36px); font-weight: 700; letter-spacing: -.02em; line-height: 1.2; margin-bottom: 16px; }
-    .section-desc { color: var(--muted); max-width: 580px; font-size: 15px; }
-    .section-header { margin-bottom: 48px; }
-    .quote { border-left: 3px solid var(--accent); padding: 20px 28px; background: #e8ff5008; border-radius: 0 12px 12px 0; margin: 32px 0; font-size: 16px; font-style: italic; color: #d0d0e0; }
-    .levels-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
-    .level-card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 28px; position: relative; transition: border-color .2s, transform .2s; }
-    .level-card:hover { border-color: var(--border2); transform: translateY(-2px); }
-    .level-card.featured { border-color: #3b82f640; background: linear-gradient(135deg, #111128 0%, #111118 100%); }
-    .level-card.featured::before { content: '⭐ RECOMENDADO'; position: absolute; top: -1px; left: 50%; transform: translateX(-50%); font-size: 10px; font-weight: 700; letter-spacing: .1em; background: var(--blue); color: #fff; padding: 4px 16px; border-radius: 0 0 10px 10px; }
-    .level-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 8px; }
-    .dot-green { background: var(--green); box-shadow: 0 0 8px var(--green); }
-    .dot-blue { background: var(--blue); box-shadow: 0 0 8px var(--blue); }
-    .dot-purple{ background: var(--purple);box-shadow: 0 0 8px var(--purple); }
-    .level-name { font-size: 13px; font-weight: 700; letter-spacing: .04em; margin-bottom: 4px; }
-    .level-subtitle { font-size: 12px; color: var(--muted); margin-bottom: 20px; }
-    .level-price { font-size: 28px; font-weight: 800; letter-spacing: -.02em; margin-bottom: 24px; }
-    .level-price sub { font-size: 14px; font-weight: 400; color: var(--muted); vertical-align: baseline; }
-    .level-items { list-style: none; display: flex; flex-direction: column; gap: 10px; }
-    .level-items li { display: flex; gap: 10px; font-size: 13px; color: var(--muted); align-items: flex-start; }
-    .level-items li .check { color: var(--green); flex-shrink: 0; margin-top: 2px; }
-    .level-items li strong { color: var(--text); }
-    .compare-wrap { overflow-x: auto; }
+
+    .header-comercial {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border2);
+      padding: 0;
+    }
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 48px;
+      border-bottom: 1px solid var(--border);
+    }
+    .header-logo { display: flex; flex-direction: column; gap: 2px; }
+    .header-logo-name { font-size: 18px; font-weight: 800; letter-spacing: -.02em; color: var(--text); }
+    .header-logo-sub { font-size: 10px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+    .header-meta { display: flex; gap: 40px; align-items: center; }
+    .header-meta-item { text-align: right; }
+    .header-meta-label { font-size: 10px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 2px; }
+    .header-meta-value { font-size: 13px; font-weight: 600; color: var(--text); }
+    .header-banner { padding: 14px 48px; display: flex; align-items: center; justify-content: space-between; background: linear-gradient(90deg, #111128 0%, #0a0a1a 100%); }
+    .header-banner-left { display: flex; align-items: center; gap: 16px; }
+    .header-banner-num { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--blue); background: #3b82f615; border: 1px solid #3b82f630; padding: 4px 14px; border-radius: 100px; }
+    .header-banner-title { font-size: 13px; color: var(--muted); }
+    .header-banner-title strong { color: var(--text); }
+    .header-banner-validity { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+    .validity-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); box-shadow: 0 0 6px var(--green); flex-shrink: 0; }
+
+    .hero { min-height: 88vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 80px 24px; position: relative; overflow: hidden; }
+    .hero::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 90% 60% at 50% -5%, #3b82f618 0%, transparent 55%), radial-gradient(ellipse 50% 40% at 85% 90%, #a855f710 0%, transparent 50%), radial-gradient(ellipse 40% 30% at 10% 80%, #22c55e08 0%, transparent 50%); pointer-events: none; }
+    .hero-eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--blue); background: #3b82f610; border: 1px solid #3b82f625; border-radius: 100px; padding: 6px 18px; margin-bottom: 28px; }
+    .hero h1 { font-size: clamp(36px, 6vw, 76px); font-weight: 800; line-height: 1.06; letter-spacing: -.04em; max-width: 920px; margin-bottom: 20px; }
+    .hero h1 em { font-style: normal; background: linear-gradient(135deg, #3b82f6 0%, #a855f7 50%, #e8ff50 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .hero-client { font-size: 28px; font-weight: 300; color: var(--muted); letter-spacing: -.01em; margin-bottom: 32px; }
+    .hero-client strong { color: var(--text); font-weight: 700; }
+    .hero-desc { font-size: 17px; color: var(--muted); max-width: 640px; margin-bottom: 16px; line-height: 1.8; }
+    .hero-central-phrase { font-size: 15px; color: #c0c0d8; max-width: 600px; margin-bottom: 52px; line-height: 1.8; font-style: italic; border-left: 3px solid var(--accent); padding: 14px 24px; background: #e8ff5006; border-radius: 0 12px 12px 0; text-align: left; }
+    .hero-stats { display: flex; gap: 48px; flex-wrap: wrap; justify-content: center; }
+    .hero-stat { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .hero-stat-value { font-size: 28px; font-weight: 800; letter-spacing: -.03em; color: var(--text); }
+    .hero-stat-label { font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+
+    .container { max-width: 1000px; margin: 0 auto; padding: 0 32px; }
+    section { padding: 88px 0; border-top: 1px solid var(--border); }
+    .section-eyebrow { font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--blue); margin-bottom: 12px; }
+    .section-title { font-size: clamp(24px, 3.5vw, 40px); font-weight: 800; letter-spacing: -.03em; line-height: 1.15; margin-bottom: 16px; }
+    .section-desc { color: var(--muted); max-width: 600px; font-size: 16px; line-height: 1.8; }
+    .section-header { margin-bottom: 56px; }
+
+    .quote { border-left: 3px solid var(--accent); padding: 22px 32px; background: #e8ff5006; border-radius: 0 16px 16px 0; margin: 36px 0; font-size: 17px; font-style: italic; color: #d8d8e8; line-height: 1.8; }
+
+    .problem-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 40px; }
+    .problem-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 28px; }
+    .problem-icon { font-size: 24px; margin-bottom: 14px; }
+    .problem-title { font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+    .problem-desc { font-size: 13px; color: var(--muted); line-height: 1.7; }
+
+    .tech-wrapper { background: linear-gradient(135deg, #0d0d1e 0%, #0a0a14 100%); border: 1px solid #3b82f620; border-radius: 24px; overflow: hidden; }
+    .tech-header { padding: 40px 48px 32px; border-bottom: 1px solid var(--border); display: flex; align-items: flex-start; justify-content: space-between; gap: 32px; flex-wrap: wrap; }
+    .tech-badge { display: inline-flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #fff; background: linear-gradient(135deg, #1a1a3e 0%, #111128 100%); border: 1px solid #ffffff20; padding: 6px 16px; border-radius: 100px; margin-bottom: 16px; }
+    .tech-badge-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--blue); box-shadow: 0 0 6px var(--blue); }
+    .tech-title { font-size: clamp(22px, 3vw, 34px); font-weight: 800; letter-spacing: -.03em; line-height: 1.2; margin-bottom: 12px; }
+    .tech-title span { background: linear-gradient(135deg, #3b82f6 0%, #a855f7 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .tech-subtitle { font-size: 14px; color: var(--muted); max-width: 460px; line-height: 1.8; }
+    .tech-engine-tag { flex-shrink: 0; background: #000; border: 1px solid #ffffff15; border-radius: 16px; padding: 20px 28px; text-align: center; }
+    .tech-engine-tag-label { font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+    .tech-engine-tag-name { font-size: 20px; font-weight: 800; letter-spacing: -.02em; color: #fff; }
+    .tech-engine-tag-name span { color: var(--blue); }
+    .tech-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0; }
+    .tech-item { padding: 32px 36px; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .tech-item:nth-child(3n) { border-right: none; }
+    .tech-item:nth-last-child(-n+3) { border-bottom: none; }
+    .tech-item-icon { font-size: 20px; margin-bottom: 12px; }
+    .tech-item-title { font-size: 14px; font-weight: 700; margin-bottom: 6px; color: var(--text); }
+    .tech-item-desc { font-size: 12px; color: var(--muted); line-height: 1.7; }
+
+    .layers-grid { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--border2); border-radius: 20px; overflow: hidden; }
+    .layer-item { padding: 32px 28px; border-right: 1px solid var(--border); }
+    .layer-item:last-child { border-right: none; }
+    .layer-num { font-size: 10px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; }
+    .layer-icon { font-size: 22px; margin-bottom: 12px; }
+    .layer-title { font-size: 14px; font-weight: 700; margin-bottom: 8px; }
+    .layer-desc { font-size: 12px; color: var(--muted); line-height: 1.7; }
+    .layer-tag { display: inline-block; font-size: 9px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; padding: 3px 10px; border-radius: 100px; margin-bottom: 14px; }
+    .lt-visual   { background: #3b82f615; border: 1px solid #3b82f630; color: var(--blue); }
+    .lt-tech     { background: #22c55e12; border: 1px solid #22c55e25; color: var(--green); }
+    .lt-comercial{ background: #f59e0b12; border: 1px solid #f59e0b25; color: var(--gold); }
+    .lt-evolutiva{ background: #a855f712; border: 1px solid #a855f725; color: var(--purple); }
+
+    .fase0-wrap { background: linear-gradient(135deg, #0d0d1e 0%, #0a0a14 100%); border: 1px solid #a855f720; border-radius: 20px; overflow: hidden; }
+    .fase0-header { padding: 32px 40px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: flex-start; gap: 24px; }
+    .fase0-badge { flex-shrink: 0; background: #a855f715; border: 1px solid #a855f730; border-radius: 12px; padding: 14px 20px; text-align: center; }
+    .fase0-badge-label { font-size: 9px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+    .fase0-badge-num { font-size: 22px; font-weight: 800; color: var(--purple); }
+    .fase0-title { font-size: clamp(17px, 2.5vw, 22px); font-weight: 800; letter-spacing: -.02em; margin-bottom: 8px; }
+    .fase0-subtitle { font-size: 13px; color: var(--muted); line-height: 1.7; max-width: 560px; }
+    .fase0-deliverables { padding: 28px 40px; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+    .fase0-item { display: flex; gap: 12px; align-items: flex-start; }
+    .fase0-dot { flex-shrink: 0; width: 6px; height: 6px; border-radius: 50%; background: var(--purple); margin-top: 7px; }
+    .fase0-item-text { font-size: 13px; color: var(--muted); line-height: 1.6; }
+    .fase0-item-text strong { color: var(--text); display: block; font-weight: 600; margin-bottom: 2px; }
+
+    .packages-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 20px; }
+    .pkg-card { background: var(--surface); border: 1px solid var(--border); border-radius: 24px; padding: 32px; position: relative; transition: transform .2s, border-color .2s; display: flex; flex-direction: column; }
+    .pkg-card:hover { transform: translateY(-3px); border-color: var(--border2); }
+    .pkg-card.featured { border-color: #3b82f635; background: linear-gradient(160deg, #0d1128 0%, #111118 100%); }
+    .pkg-card.featured::before { content: 'MAIS ESCOLHIDO'; position: absolute; top: -1px; left: 50%; transform: translateX(-50%); font-size: 9px; font-weight: 800; letter-spacing: .14em; background: var(--blue); color: #fff; padding: 5px 18px; border-radius: 0 0 12px 12px; }
+    .pkg-num { font-size: 10px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+    .pkg-name { font-size: 18px; font-weight: 800; letter-spacing: -.02em; margin-bottom: 4px; }
+    .pkg-tagline { font-size: 12px; color: var(--muted); margin-bottom: 28px; }
+    .pkg-price-block { margin-bottom: 28px; }
+    .pkg-price { font-size: 36px; font-weight: 800; letter-spacing: -.03em; line-height: 1; margin-bottom: 6px; }
+    .pkg-installment { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--green); background: #22c55e12; border: 1px solid #22c55e25; border-radius: 100px; padding: 3px 12px; }
+    .pkg-divider { height: 1px; background: var(--border); margin: 24px 0; }
+    .pkg-items { list-style: none; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+    .pkg-items li { display: flex; gap: 10px; font-size: 13px; color: var(--muted); align-items: flex-start; }
+    .pkg-items li .ck { color: var(--green); flex-shrink: 0; font-size: 12px; margin-top: 3px; }
+    .pkg-items li strong { color: var(--text); font-weight: 600; display: block; }
+
+    .compare-wrap { overflow-x: auto; border-radius: 16px; border: 1px solid var(--border); }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    thead tr { border-bottom: 1px solid var(--border2); }
-    thead th { padding: 14px 16px; text-align: left; font-weight: 600; color: var(--muted); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+    thead tr { background: var(--surface2); }
+    thead th { padding: 16px 20px; text-align: left; font-weight: 700; color: var(--muted); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; border-bottom: 1px solid var(--border2); }
     thead th:not(:first-child) { text-align: center; }
     tbody tr { border-bottom: 1px solid var(--border); }
     tbody tr:last-child { border-bottom: none; }
-    tbody td { padding: 12px 16px; color: var(--muted); }
+    tbody tr:hover { background: #ffffff03; }
+    tbody td { padding: 13px 20px; color: var(--muted); }
     tbody td:first-child { color: var(--text); font-weight: 500; }
-    tbody td:not(:first-child) { text-align: center; font-size: 16px; }
-    .col-featured { background: #3b82f608; }
-    .check-yes { color: var(--green); }
-    .check-no { color: #333344; }
-    .payment-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-    .payment-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 24px; }
-    .payment-card.featured { border-color: var(--accent); }
-    .payment-option { font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
-    .payment-option.featured { color: var(--accent); }
-    .payment-value { font-size: 24px; font-weight: 800; letter-spacing: -.02em; margin-bottom: 8px; }
-    .payment-desc { font-size: 13px; color: var(--muted); line-height: 1.6; }
-    .why-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
-    .why-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 24px; }
-    .why-icon { font-size: 22px; margin-bottom: 12px; }
-    .why-title { font-size: 14px; font-weight: 700; margin-bottom: 8px; color: var(--text); }
-    .why-desc { font-size: 13px; color: var(--muted); line-height: 1.6; }
-    .timeline { position: relative; padding-left: 32px; display: flex; flex-direction: column; gap: 0; }
-    .timeline::before { content: ''; position: absolute; left: 8px; top: 8px; bottom: 8px; width: 1px; background: var(--border2); }
-    .timeline-item { position: relative; padding: 0 0 32px 24px; }
-    .timeline-item:last-child { padding-bottom: 0; }
-    .timeline-dot { position: absolute; left: -24px; top: 6px; width: 8px; height: 8px; border-radius: 50%; background: var(--blue); box-shadow: 0 0 8px var(--blue); }
-    .timeline-weeks { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--blue); margin-bottom: 4px; }
-    .timeline-phase { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
-    .timeline-desc { font-size: 13px; color: var(--muted); }
-    .steps-list { display: flex; flex-direction: column; gap: 12px; counter-reset: steps; }
-    .steps-item { display: flex; gap: 16px; align-items: flex-start; padding: 16px 20px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; font-size: 14px; }
-    .steps-num { flex-shrink: 0; width: 24px; height: 24px; border-radius: 50%; background: var(--blue); color: #fff; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; margin-top: 1px; }
-    .obs-box { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 24px 28px; font-size: 13px; color: var(--muted); line-height: 1.8; }
-    .obs-box strong { color: var(--text); }
-    footer { border-top: 1px solid var(--border); padding: 40px 24px; text-align: center; }
-    .footer-brand { font-size: 16px; font-weight: 700; margin-bottom: 8px; }
-    .footer-sub { font-size: 13px; color: var(--muted); }
-    .footer-email { color: var(--blue); }
-    @media (max-width: 640px) { .topbar { padding: 12px 20px; } .payment-grid { grid-template-columns: 1fr; } section { padding: 56px 0; } }
+    tbody td:not(:first-child) { text-align: center; font-size: 15px; }
+    .col-feat { background: #3b82f606; }
+    thead th.col-feat { color: var(--blue); }
+    .yes { color: var(--green); }
+    .no  { color: #2a2a3a; }
+
+    .payment-table-wrap { border: 1px solid var(--border); border-radius: 20px; overflow: hidden; }
+    .payment-row { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; border-bottom: 1px solid var(--border); }
+    .payment-row:last-child { border-bottom: none; }
+    .payment-row.header-row { background: var(--surface2); }
+    .payment-cell { padding: 16px 24px; border-right: 1px solid var(--border); font-size: 13px; }
+    .payment-cell:last-child { border-right: none; }
+    .payment-cell.header-cell { font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+    .payment-cell.pkg-cell { font-weight: 700; color: var(--text); }
+    .payment-cell.price-cell { font-weight: 800; font-size: 15px; color: var(--text); }
+    .payment-cell.install-cell { color: var(--green); font-weight: 600; }
+    .payment-cell.avista-cell { color: var(--accent); font-weight: 700; }
+    .payment-note { margin-top: 20px; font-size: 12px; color: var(--muted); line-height: 1.8; }
+
+    .diff-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+    .diff-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 28px; }
+    .diff-icon { font-size: 22px; margin-bottom: 14px; }
+    .diff-title { font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+    .diff-desc { font-size: 13px; color: var(--muted); line-height: 1.7; }
+
+    .optional-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 32px; }
+    .optional-item { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px 22px; display: flex; gap: 14px; align-items: flex-start; }
+    .optional-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+    .optional-title { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+    .optional-desc { font-size: 12px; color: var(--muted); line-height: 1.6; }
+    .not-included-list { columns: 2; gap: 24px; list-style: none; margin-top: 20px; }
+    .not-included-list li { font-size: 13px; color: var(--muted); padding: 7px 0; border-bottom: 1px solid var(--border); display: flex; gap: 10px; align-items: flex-start; break-inside: avoid; }
+    .not-included-list li::before { content: '×'; color: #444460; font-weight: 700; flex-shrink: 0; }
+
+    .team-intro { display: flex; gap: 32px; align-items: center; background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 32px 40px; margin-bottom: 32px; }
+    .team-intro-number { font-size: 64px; font-weight: 800; letter-spacing: -.05em; color: var(--border2); flex-shrink: 0; line-height: 1; }
+    .team-intro-number span { color: var(--blue); }
+    .team-intro-title { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+    .team-intro-desc { font-size: 14px; color: var(--muted); line-height: 1.8; }
+    .team-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; }
+    .team-card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 24px 20px; text-align: center; transition: border-color .2s, transform .2s; }
+    .team-card:hover { border-color: var(--border2); transform: translateY(-2px); }
+    .team-avatar { width: 52px; height: 52px; border-radius: 50%; margin: 0 auto 14px; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 800; color: #fff; }
+    .av-blue   { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
+    .av-purple { background: linear-gradient(135deg, #a855f7, #7c3aed); }
+    .av-green  { background: linear-gradient(135deg, #22c55e, #16a34a); }
+    .av-gold   { background: linear-gradient(135deg, #f59e0b, #d97706); }
+    .av-gray   { background: linear-gradient(135deg, #6b7280, #4b5563); }
+    .team-name { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+    .team-role { font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--blue); background: #3b82f612; border: 1px solid #3b82f625; border-radius: 100px; padding: 3px 10px; display: inline-block; margin-bottom: 8px; }
+    .team-desc { font-size: 12px; color: var(--muted); line-height: 1.6; }
+
+    .timeline { position: relative; padding-left: 36px; }
+    .timeline::before { content: ''; position: absolute; left: 10px; top: 6px; bottom: 6px; width: 1px; background: linear-gradient(to bottom, var(--blue), #3b82f600); }
+    .tl-item { position: relative; padding: 0 0 36px 28px; }
+    .tl-item:last-child { padding-bottom: 0; }
+    .tl-dot { position: absolute; left: -26px; top: 5px; width: 10px; height: 10px; border-radius: 50%; background: var(--bg); border: 2px solid var(--blue); box-shadow: 0 0 8px var(--blue); }
+    .tl-dot.tl-dot-purple { border-color: var(--purple); box-shadow: 0 0 8px var(--purple); }
+    .tl-weeks { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--blue); margin-bottom: 4px; }
+    .tl-weeks.purple { color: var(--purple); }
+    .tl-phase { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+    .tl-desc { font-size: 13px; color: var(--muted); line-height: 1.7; }
+
+    .steps-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .step-item { display: flex; gap: 16px; align-items: flex-start; padding: 18px 22px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; font-size: 14px; }
+    .step-n { flex-shrink: 0; width: 26px; height: 26px; border-radius: 50%; background: #3b82f620; border: 1px solid #3b82f640; color: var(--blue); font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; margin-top: 1px; }
+
+    .footer-comercial { background: var(--surface); border-top: 1px solid var(--border2); padding: 48px 32px 32px; }
+    .footer-inner { max-width: 1000px; margin: 0 auto; display: grid; grid-template-columns: 1fr auto; gap: 40px; align-items: start; padding-bottom: 32px; border-bottom: 1px solid var(--border); margin-bottom: 24px; }
+    .footer-brand-name { font-size: 18px; font-weight: 800; margin-bottom: 6px; }
+    .footer-brand-sub { font-size: 12px; color: var(--muted); margin-bottom: 16px; }
+    .footer-contact { font-size: 13px; color: var(--muted); }
+    .footer-contact a { color: var(--blue); }
+    .footer-proposal { text-align: right; }
+    .footer-proposal-num { font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+    .footer-proposal-info { font-size: 12px; color: var(--muted); line-height: 1.7; }
+    .footer-bottom { max-width: 1000px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; font-size: 11px; color: #444460; }
+
+    @media (max-width: 768px) {
+      .header-top { padding: 16px 24px; flex-wrap: wrap; gap: 16px; }
+      .header-banner { padding: 12px 24px; flex-wrap: wrap; gap: 8px; }
+      .header-meta { gap: 20px; }
+      .container { padding: 0 20px; }
+      section { padding: 60px 0; }
+      .payment-row { grid-template-columns: 1fr 1fr; }
+      .payment-row.header-row .payment-cell:nth-child(3),
+      .payment-row.header-row .payment-cell:nth-child(4),
+      .payment-row .payment-cell:nth-child(3),
+      .payment-row .payment-cell:nth-child(4) { display: none; }
+      .steps-grid { grid-template-columns: 1fr; }
+      .footer-inner { grid-template-columns: 1fr; }
+      .footer-proposal { text-align: left; }
+      .tech-header { padding: 28px 24px 24px; }
+      .tech-item { padding: 24px; }
+      .tech-item:nth-child(3n) { border-right: 1px solid var(--border); }
+      .team-intro { padding: 24px; }
+      .layers-grid { grid-template-columns: 1fr 1fr; }
+      .layer-item { border-right: none; border-bottom: 1px solid var(--border); }
+      .layer-item:nth-child(odd) { border-right: 1px solid var(--border); }
+      .layer-item:last-child { border-bottom: none; }
+      .fase0-header { flex-direction: column; padding: 24px; }
+      .fase0-deliverables { padding: 20px 24px; grid-template-columns: 1fr; }
+      .not-included-list { columns: 1; }
+    }
   </style>
 </head>
 <body>
-<nav class="topbar">
-  <span class="topbar-brand">Maquete Virtual</span>
-  <span class="topbar-badge">MV-2026-0001</span>
-</nav>
-<header class="hero">
-  <div class="hero-label"><span>●</span> Proposta Comercial · Maio de 2026</div>
-  <h1>Plataforma Digital de<br><em>Demonstração Técnica</em><br>para a MeuBess</h1>
-  <p class="hero-sub">Transformamos a complexidade dos seus sistemas de baterias em visualização clara, navegável e convincente — reutilizável em qualquer contexto.</p>
-  <div class="hero-meta">
-    <div class="hero-meta-item">👤 <strong>MeuBess</strong></div>
-    <div class="hero-meta-item">📅 <strong>Maio de 2026</strong></div>
-    <div class="hero-meta-item">⏳ Válida por <strong>30 dias</strong></div>
+
+<header class="header-comercial">
+  <div class="header-top">
+    <div class="header-logo">
+      <div class="header-logo-name">Plataforma Interativa</div>
+      <div class="header-logo-sub">Demonstração Técnica · Unreal Engine 5</div>
+    </div>
+    <div class="header-meta">
+      <div class="header-meta-item"><div class="header-meta-label">Proposta</div><div class="header-meta-value">MV-2026-0001</div></div>
+      <div class="header-meta-item"><div class="header-meta-label">Data</div><div class="header-meta-value">Maio de 2026</div></div>
+      <div class="header-meta-item"><div class="header-meta-label">Validade</div><div class="header-meta-value">30 dias</div></div>
+    </div>
+  </div>
+  <div class="header-banner">
+    <div class="header-banner-left">
+      <span class="header-banner-num">PROPOSTA COMERCIAL</span>
+      <span class="header-banner-title">Para: <strong>MeuBess — Sistemas de Baterias</strong></span>
+    </div>
+    <div class="header-banner-validity"><span class="validity-dot"></span>Proposta ativa · Válida até Junho de 2026</div>
   </div>
 </header>
-<section><div class="container">
-  <div class="section-header">
-    <p class="section-label">O Problema</p>
-    <h2 class="section-title">Tecnologia avançada que precisa ser <em style="font-style:normal;color:#a855f7">mostrada</em>, não apenas explicada</h2>
-    <p class="section-desc">A MeuBess desenvolve sistemas de baterias com alta densidade tecnológica. O desafio de comunicação é claro: quanto mais técnico o produto, maior o atrito para que clientes, parceiros e investidores compreendam seus diferenciais.</p>
+
+<section class="hero">
+  <div class="hero-eyebrow">Demonstração Técnica · Sistemas BESS</div>
+  <h1>Uma plataforma para<br><em>demonstrar, vender e treinar</em></h1>
+  <p class="hero-client">Para a <strong>MeuBess</strong> e seus sistemas de baterias</p>
+  <p class="hero-desc">Esta proposta não contempla apenas a criação de uma maquete virtual. Ela estrutura uma plataforma interativa de demonstração técnica, capaz de transformar sistemas complexos de baterias em uma experiência visual, clara e comercialmente aplicável.</p>
+  <p class="hero-central-phrase">"Não vamos fazer uma maquete em 3D — vamos criar uma ferramenta técnica de demonstração, venda e treinamento. A diferença está no uso que ela permite, não apenas no visual que entrega."</p>
+  <div class="hero-stats">
+    <div class="hero-stat"><div class="hero-stat-value">5</div><div class="hero-stat-label">Especialistas</div></div>
+    <div class="hero-stat"><div class="hero-stat-value">4</div><div class="hero-stat-label">Camadas</div></div>
+    <div class="hero-stat"><div class="hero-stat-value">3</div><div class="hero-stat-label">Cenários</div></div>
+    <div class="hero-stat"><div class="hero-stat-value">1</div><div class="hero-stat-label">Ativo permanente</div></div>
   </div>
-  <div class="quote">"Quando o produto é técnico demais para ser explicado rápido, ele precisa ser mostrado de forma inteligente."</div>
-  <div class="why-grid" style="margin-top:32px">
-    <div class="why-card"><div class="why-icon">🗣️</div><div class="why-title">Explicações verbais</div><div class="why-desc">Dependem do apresentador. Cada reunião começa do zero.</div></div>
-    <div class="why-card"><div class="why-icon">📄</div><div class="why-title">Documentos técnicos</div><div class="why-desc">Afastam quem não é especialista. Criam atrito, não clareza.</div></div>
-    <div class="why-card"><div class="why-icon">💎</div><div class="why-title">Diferencial invisível</div><div class="why-desc">O diferencial tecnológico não é percebido com a profundidade que merece.</div></div>
-  </div>
-</div></section>
-<section><div class="container">
-  <div class="section-header">
-    <p class="section-label">Escopo de Serviços</p>
-    <h2 class="section-title">Três níveis de entrega</h2>
-    <p class="section-desc">Estruturados por complexidade e profundidade de interatividade. Escolha o que melhor se encaixa no seu momento.</p>
-  </div>
-  <div class="levels-grid">
-    <div class="level-card">
-      <div class="level-name"><span class="level-dot dot-green"></span>Nível 1</div>
-      <div class="level-subtitle">Maquete Virtual Demonstrativa</div>
-      <div class="level-price">R$ 18.000 <sub></sub></div>
-      <ul class="level-items">
-        <li><span class="check">✓</span><div><strong>Modelagem 3D do sistema</strong><br>Modelo fiel — arquitetura, módulos, gabinete e componentes principais</div></li>
-        <li><span class="check">✓</span><div><strong>Navegação 3D livre</strong><br>Exploração orbital e zoom por qualquer ângulo</div></li>
-        <li><span class="check">✓</span><div><strong>Identificação visual dos módulos</strong><br>Nomenclatura e destaque dos componentes principais</div></li>
-        <li><span class="check">✓</span><div><strong>Entrega web + offline</strong><br>Browser sem instalação + executável standalone</div></li>
-      </ul>
-    </div>
-    <div class="level-card featured">
-      <div class="level-name"><span class="level-dot dot-blue"></span>Nível 2</div>
-      <div class="level-subtitle">Maquete Interativa Técnica</div>
-      <div class="level-price">R$ 32.000</div>
-      <ul class="level-items">
-        <li><span class="check">✓</span><div><strong>Tudo do Nível 1</strong></div></li>
-        <li><span class="check">✓</span><div><strong>Interatividade por componente</strong><br>Clique → ficha técnica com especificações</div></li>
-        <li><span class="check">✓</span><div><strong>Animações de funcionamento</strong><br>Ciclo de carga/descarga e fluxo de energia</div></li>
-        <li><span class="check">✓</span><div><strong>Modo apresentação guiado</strong><br>Roteiro pré-configurado com câmeras fixas</div></li>
-        <li><span class="check">✓</span><div><strong>Compatibilidade touch</strong><br>Tablet, showrooms e feiras</div></li>
-      </ul>
-    </div>
-    <div class="level-card">
-      <div class="level-name"><span class="level-dot dot-purple"></span>Nível 3</div>
-      <div class="level-subtitle">Plataforma Digital de Demonstração</div>
-      <div class="level-price">R$ 55.000</div>
-      <ul class="level-items">
-        <li><span class="check">✓</span><div><strong>Tudo do Nível 2</strong></div></li>
-        <li><span class="check">✓</span><div><strong>Fluxo de energia animado</strong><br>Estados de carga, eficiência e ciclos de operação</div></li>
-        <li><span class="check">✓</span><div><strong>Simulação de montagem</strong><br>Desmontagem e remontagem — ideal para treinamento</div></li>
-        <li><span class="check">✓</span><div><strong>Comparação entre modelos</strong><br>Alternância com destaque dos diferenciais</div></li>
-        <li><span class="check">✓</span><div><strong>Painel de dados técnicos</strong><br>Dashboard com capacidade, tensão, corrente</div></li>
-        <li><span class="check">✓</span><div><strong>VR/AR + Totem</strong><br>Telas de grande formato e realidade aumentada</div></li>
-        <li><span class="check">✓</span><div><strong>Hospedagem + suporte 12 meses</strong><br>Domínio próprio, atualizações e suporte técnico</div></li>
-      </ul>
-    </div>
-  </div>
-</div></section>
-<section><div class="container">
-  <div class="section-header">
-    <p class="section-label">Comparativo</p>
-    <h2 class="section-title">O que está incluído em cada nível</h2>
-  </div>
-  <div class="compare-wrap">
-    <table>
-      <thead><tr>
-        <th style="width:45%">Funcionalidade</th>
-        <th>Nível 1<br><span style="color:#22c55e;font-size:13px">R$ 18k</span></th>
-        <th class="col-featured">Nível 2 ⭐<br><span style="color:#3b82f6;font-size:13px">R$ 32k</span></th>
-        <th>Nível 3<br><span style="color:#a855f7;font-size:13px">R$ 55k</span></th>
-      </tr></thead>
-      <tbody>
-        <tr><td>Modelagem 3D</td><td><span class="check-yes">✓</span></td><td class="col-featured"><span class="check-yes">✓</span></td><td><span class="check-yes">✓</span></td></tr>
-        <tr><td>Navegação 3D livre</td><td><span class="check-yes">✓</span></td><td class="col-featured"><span class="check-yes">✓</span></td><td><span class="check-yes">✓</span></td></tr>
-        <tr><td>Identificação de módulos</td><td><span class="check-yes">✓</span></td><td class="col-featured"><span class="check-yes">✓</span></td><td><span class="check-yes">✓</span></td></tr>
-        <tr><td>Entrega web + offline</td><td><span class="check-yes">✓</span></td><td class="col-featured"><span class="check-yes">✓</span></td><td><span class="check-yes">✓</span></td></tr>
-        <tr><td>Interatividade por componente</td><td><span class="check-no">—</span></td><td class="col-featured"><span class="check-yes">✓</span></td><td><span class="check-yes">✓</span></td></tr>
-        <tr><td>Animações de funcionamento</td><td><span class="check-no">—</span></td><td class="col-featured"><span class="check-yes">✓</span></td><td><span class="check-yes">✓</span></td></tr>
-        <tr><td>Modo apresentação guiado</td><td><span class="check-no">—</span></td><td class="col-featured"><span class="check-yes">✓</span></td><td><span class="check-yes">✓</span></td></tr>
-        <tr><td>Compatibilidade touch</td><td><span class="check-no">—</span></td><td class="col-featured"><span class="check-yes">✓</span></td><td><span class="check-yes">✓</span></td></tr>
-        <tr><td>Fluxo de energia animado</td><td><span class="check-no">—</span></td><td class="col-featured"><span class="check-no">—</span></td><td><span class="check-yes">✓</span></td></tr>
-        <tr><td>Simulação de montagem</td><td><span class="check-no">—</span></td><td class="col-featured"><span class="check-no">—</span></td><td><span class="check-yes">✓</span></td></tr>
-        <tr><td>Comparação entre modelos</td><td><span class="check-no">—</span></td><td class="col-featured"><span class="check-no">—</span></td><td><span class="check-yes">✓</span></td></tr>
-        <tr><td>Painel de dados técnicos</td><td><span class="check-no">—</span></td><td class="col-featured"><span class="check-no">—</span></td><td><span class="check-yes">✓</span></td></tr>
-        <tr><td>VR/AR + Totem</td><td><span class="check-no">—</span></td><td class="col-featured"><span class="check-no">—</span></td><td><span class="check-yes">✓</span></td></tr>
-        <tr><td>Hospedagem + suporte 12 meses</td><td><span class="check-no">—</span></td><td class="col-featured"><span class="check-no">—</span></td><td><span class="check-yes">✓</span></td></tr>
-      </tbody>
-    </table>
-  </div>
-</div></section>
-<section><div class="container">
-  <div class="section-header">
-    <p class="section-label">Condições de Pagamento</p>
-    <h2 class="section-title">Referência para o Nível 2 — R$ 32.000</h2>
-    <p class="section-desc">Condições equivalentes aplicáveis aos demais níveis. Pagamento via boleto ou PIX, vinculado aos marcos de entrega.</p>
-  </div>
-  <div class="payment-grid">
-    <div class="payment-card featured">
-      <div class="payment-option featured">⭐ Opção A — Parcelado</div>
-      <div class="payment-value">3× de R$ 10.667</div>
-      <div class="payment-desc">Parcelas vinculadas às fases:<br>kickoff · aprovação de protótipo · entrega final</div>
-    </div>
-    <div class="payment-card">
-      <div class="payment-option">Opção B — À vista</div>
-      <div class="payment-value">R$ 30.400</div>
-      <div class="payment-desc">5% de desconto para pagamento integral na aprovação da proposta</div>
-    </div>
-  </div>
-</div></section>
-<section><div class="container">
-  <div class="section-header">
-    <p class="section-label">Por que a Maquete Virtual</p>
-    <h2 class="section-title">Diferenciais do nosso processo</h2>
-  </div>
-  <div class="why-grid">
-    <div class="why-card"><div class="why-icon">⚙️</div><div class="why-title">Especialistas em produtos técnicos</div><div class="why-desc">Experiência em digitalizar sistemas complexos — industriais, energéticos e de engenharia — para comunicação comercial e técnica.</div></div>
-    <div class="why-card"><div class="why-icon">🎯</div><div class="why-title">Foco em uso comercial, não só visual</div><div class="why-desc">Cada entrega é pensada para o contexto de uso: reunião, feira, treinamento ou apresentação a investidores. Não é peça bonita, é ferramenta.</div></div>
-    <div class="why-card"><div class="why-icon">♻️</div><div class="why-title">Ativo reutilizável e atualizável</div><div class="why-desc">A plataforma pode ser atualizada com novos modelos, dados e configurações conforme o produto evolui — sem refazer do zero.</div></div>
-    <div class="why-card"><div class="why-icon">✅</div><div class="why-title">Processo com aprovação em fases</div><div class="why-desc">Gates de aprovação em cada etapa. Nada avança sem validação do cliente — protótipo, modelagem, interatividade e entrega final.</div></div>
-  </div>
-</div></section>
-<section><div class="container">
-  <div class="section-header">
-    <p class="section-label">Timeline Indicativa</p>
-    <h2 class="section-title">Cronograma estimado — Nível 2</h2>
-    <p class="section-desc">Prazos do Nível 3 são estendidos em 3–4 semanas adicionais.</p>
-  </div>
-  <div class="timeline">
-    <div class="timeline-item"><div class="timeline-dot"></div><div class="timeline-weeks">Semanas 1–2</div><div class="timeline-phase">Kickoff & Briefing</div><div class="timeline-desc">Alinhamento técnico, definição dos componentes, coleta de arquivos de referência (CAD, desenhos, fotos)</div></div>
-    <div class="timeline-item"><div class="timeline-dot"></div><div class="timeline-weeks">Semanas 2–4</div><div class="timeline-phase">Modelagem 3D</div><div class="timeline-desc">Construção do modelo tridimensional — estrutura, módulos, componentes internos e externos</div></div>
-    <div class="timeline-item"><div class="timeline-dot"></div><div class="timeline-weeks">Semanas 4–6</div><div class="timeline-phase">Protótipo Interativo</div><div class="timeline-desc">Primeira versão navegável. Aprovação de fluxo, câmeras, fichas técnicas e identidade visual</div></div>
-    <div class="timeline-item"><div class="timeline-dot"></div><div class="timeline-weeks">Semanas 6–8</div><div class="timeline-phase">Animações & Interatividade Completa</div><div class="timeline-desc">Animações de funcionamento, modo apresentação guiado e refinamento da navegação</div></div>
-    <div class="timeline-item"><div class="timeline-dot"></div><div class="timeline-weeks">Semanas 8–9</div><div class="timeline-phase">Revisão — Rodada 1</div><div class="timeline-desc">Ajustes com base no feedback — textos, câmera, comportamento de interação</div></div>
-    <div class="timeline-item"><div class="timeline-dot"></div><div class="timeline-weeks">Semanas 9–10</div><div class="timeline-phase">Entrega & Homologação</div><div class="timeline-desc">Versão final validada, entrega web (URL) e offline (executável), treinamento da equipe</div></div>
-  </div>
-</div></section>
-<section><div class="container">
-  <div class="section-header">
-    <p class="section-label">Próximos Passos</p>
-    <h2 class="section-title">O que precisamos para começar</h2>
-    <p class="section-desc">Para detalhar o escopo com precisão, recomendamos uma reunião de alinhamento com foco em:</p>
-  </div>
-  <div class="steps-list">
-    <div class="steps-item"><div class="steps-num">1</div><div>Objetivo principal da plataforma — <strong>venda, treinamento ou demonstração institucional</strong></div></div>
-    <div class="steps-item"><div class="steps-num">2</div><div>Modelos e versões do sistema de bateria a serem representados</div></div>
-    <div class="steps-item"><div class="steps-num">3</div><div>Existência de arquivos 3D, CAD, desenhos técnicos ou referências visuais</div></div>
-    <div class="steps-item"><div class="steps-num">4</div><div>Componentes que precisam de destaque ou animação específica</div></div>
-    <div class="steps-item"><div class="steps-num">5</div><div>Dispositivos e ambientes de uso — <strong>notebook, tablet, totem, tela touch ou VR</strong></div></div>
-    <div class="steps-item"><div class="steps-num">6</div><div>Necessidade de atualização futura com novos produtos ou dados</div></div>
-  </div>
-</div></section>
-<section><div class="container">
-  <div class="section-header">
-    <p class="section-label">Observações</p>
-    <h2 class="section-title">O que não está incluído</h2>
-  </div>
-  <div class="obs-box">
-    Valores indicativos sujeitos a ajuste conforme complexidade do sistema e quantidade de componentes a representar.<br><br>
-    <strong>Não incluso:</strong> integração com sistemas ERP/SCADA, dados em tempo real via API, desenvolvimento de app nativo iOS/Android, produção de vídeo ou animação para redes sociais.
-  </div>
-</div></section>
-<footer>
+</section>
+
+<section>
   <div class="container">
-    <div class="footer-brand">Maquete Virtual · Experiências Interativas</div>
-    <div class="footer-sub">
-      <a href="mailto:contato@maquetevirtual.com.br" class="footer-email">contato@maquetevirtual.com.br</a><br>
-      Proposta MV-2026-0001 · Válida por 30 dias a partir da emissão
+    <div class="section-header">
+      <p class="section-eyebrow">O Desafio</p>
+      <h2 class="section-title">Tecnologia avançada precisa ser<br><em style="font-style:normal;color:#a855f7">sentida</em>, não apenas descrita</h2>
+      <p class="section-desc">A MeuBess opera em um segmento onde a densidade tecnológica do produto supera a capacidade de comunicação convencional. Isso cria atrito direto com clientes, parceiros e investidores.</p>
     </div>
+    <div class="quote">"Quando o produto é técnico demais para ser explicado rápido, ele precisa ser mostrado de forma inteligente — e com a intensidade visual que ele merece."</div>
+    <div class="problem-grid">
+      <div class="problem-card"><div class="problem-icon">🗣️</div><div class="problem-title">Explicações verbais</div><div class="problem-desc">Dependem do apresentador, se perdem no transporte e reiniciam a cada reunião. Impossível escalar.</div></div>
+      <div class="problem-card"><div class="problem-icon">📄</div><div class="problem-title">Documentos técnicos</div><div class="problem-desc">Criam atrito para quem não é especialista. Afastam decisores antes de convencer.</div></div>
+      <div class="problem-card"><div class="problem-icon">💎</div><div class="problem-title">Diferencial invisível</div><div class="problem-desc">A sofisticação tecnológica da MeuBess não é percebida na profundidade que merece pelo mercado.</div></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="container">
+    <div class="section-header">
+      <p class="section-eyebrow">Tecnologia Aplicada</p>
+      <h2 class="section-title">A mesma engine de<br>Hollywood e AAA games</h2>
+      <p class="section-desc">A escolha da ferramenta não é arbitrária — ela define o teto de qualidade visual e o nível de interatividade que conseguimos entregar.</p>
+    </div>
+    <div class="tech-wrapper">
+      <div class="tech-header">
+        <div>
+          <div class="tech-badge"><span class="tech-badge-dot"></span>Motor de renderização</div>
+          <h3 class="tech-title">Unreal Engine 5<br><span>Fotorrealismo em tempo real</span></h3>
+          <p class="tech-subtitle">A plataforma de visualização mais avançada disponível — usada em produções como The Mandalorian, filmes da Marvel e nos games mais vendidos do mundo. Agora aplicada à demonstração dos seus sistemas de baterias.</p>
+        </div>
+        <div class="tech-engine-tag"><div class="tech-engine-tag-label">Powered by</div><div class="tech-engine-tag-name">Unreal<span>5</span></div></div>
+      </div>
+      <div class="tech-grid">
+        <div class="tech-item"><div class="tech-item-icon">🎬</div><div class="tech-item-title">Qualidade cinematográfica</div><div class="tech-item-desc">Renderização em tempo real com iluminação global, sombras dinâmicas e materiais PBR — indistinguível de um render estático de alta qualidade.</div></div>
+        <div class="tech-item"><div class="tech-item-icon">⚡</div><div class="tech-item-title">Lumen — Iluminação Global</div><div class="tech-item-desc">Sistema de iluminação dinâmica da UE5. Reflexos e luz indireta calculados em tempo real, sem baking — qualquer mudança é instantânea.</div></div>
+        <div class="tech-item"><div class="tech-item-icon">🔬</div><div class="tech-item-title">Nanite — Geometria massiva</div><div class="tech-item-desc">Renderização de modelos com bilhões de polígonos. Detalhes microscópicos do produto visíveis a qualquer zoom, sem queda de performance.</div></div>
+        <div class="tech-item"><div class="tech-item-icon">🖥️</div><div class="tech-item-title">Interatividade nativa</div><div class="tech-item-desc">Blueprints e animações acionadas por clique — componentes que se desmontam, fichas técnicas que aparecem, fluxos que se animam em resposta ao usuário.</div></div>
+        <div class="tech-item"><div class="tech-item-icon">🌐</div><div class="tech-item-title">Deploy multi-plataforma</div><div class="tech-item-desc">Web (via Pixel Streaming ou WASM), executável offline, VR/AR e telas de grande formato — um único projeto, múltiplos pontos de entrega.</div></div>
+        <div class="tech-item"><div class="tech-item-icon">♾️</div><div class="tech-item-title">Ativo evolutivo</div><div class="tech-item-desc">A plataforma é atualizada conforme o produto evolui. Novos modelos, configurações e dados técnicos são adicionados sem reconstruir do zero.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="container">
+    <div class="section-header">
+      <p class="section-eyebrow">Arquitetura da Entrega</p>
+      <h2 class="section-title">A plataforma evolui<br>em quatro camadas</h2>
+      <p class="section-desc">Cada cenário de aplicação ativa camadas progressivas — da representação visual ao ecossistema de treinamento e simulação.</p>
+    </div>
+    <div class="layers-grid">
+      <div class="layer-item"><div class="layer-num">Camada 01</div><div class="layer-icon">🎨</div><div class="layer-tag lt-visual">Visual</div><div class="layer-title">Camada Visual</div><div class="layer-desc">Modelagem 3D, navegação livre, ambientação fotorrealista e representação fiel dos componentes do sistema.</div></div>
+      <div class="layer-item"><div class="layer-num">Camada 02</div><div class="layer-icon">⚙️</div><div class="layer-tag lt-tech">Técnica</div><div class="layer-title">Camada Técnica</div><div class="layer-desc">Hotspots interativos, fichas técnicas por componente, animações de funcionamento e explicação de fluxos de energia.</div></div>
+      <div class="layer-item"><div class="layer-num">Camada 03</div><div class="layer-icon">📊</div><div class="layer-tag lt-comercial">Comercial</div><div class="layer-title">Camada Comercial</div><div class="layer-desc">Modo apresentação com roteiro guiado, câmeras pré-configuradas e uso em reuniões, feiras e eventos.</div></div>
+      <div class="layer-item"><div class="layer-num">Camada 04</div><div class="layer-icon">🚀</div><div class="layer-tag lt-evolutiva">Evolutiva</div><div class="layer-title">Camada Evolutiva</div><div class="layer-desc">VR/AR, dashboard com dados técnicos, integração com novos modelos e expansões futuras sob contrato de manutenção.</div></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="container">
+    <div class="section-header">
+      <p class="section-eyebrow">Antes da Execução</p>
+      <h2 class="section-title">Fase 0 — Diagnóstico Técnico<br>e Escopo Funcional</h2>
+      <p class="section-desc">Antes de qualquer desenvolvimento, realizamos um diagnóstico estruturado para validar componentes, usos prioritários e nível de detalhamento — eliminando riscos de escopo e garantindo que a entrega seja exatamente o que o projeto exige.</p>
+    </div>
+    <div class="fase0-wrap">
+      <div class="fase0-header">
+        <div class="fase0-badge"><div class="fase0-badge-label">Fase</div><div class="fase0-badge-num">0</div></div>
+        <div>
+          <div class="fase0-title">Diagnóstico Técnico e Escopo Funcional</div>
+          <div class="fase0-subtitle">Uma sessão de alinhamento estruturado com a equipe da MeuBess para mapear tudo o que a plataforma precisa fazer antes de comprometer qualquer hora de desenvolvimento. O resultado é um mapa de funcionalidades validado e um escopo de entrega sem ambiguidade.</div>
+        </div>
+      </div>
+      <div class="fase0-deliverables">
+        <div class="fase0-item"><div class="fase0-dot"></div><div class="fase0-item-text"><strong>Mapa de funcionalidades</strong>Lista estruturada de tudo que a plataforma deve fazer, organizado por prioridade e camada</div></div>
+        <div class="fase0-item"><div class="fase0-dot"></div><div class="fase0-item-text"><strong>Lista de componentes representados</strong>Quais módulos, subcomponentes e versões do BESS serão modelados na entrega inicial</div></div>
+        <div class="fase0-item"><div class="fase0-dot"></div><div class="fase0-item-text"><strong>Jornada de navegação</strong>Fluxo de uso definido: como o usuário navega, o que vê em cada etapa e qual ação a plataforma provoca</div></div>
+        <div class="fase0-item"><div class="fase0-dot"></div><div class="fase0-item-text"><strong>Recomendação do cenário ideal</strong>Com base no uso principal — comercial, técnico ou treinamento — qual opção melhor atende ao objetivo</div></div>
+        <div class="fase0-item"><div class="fase0-dot"></div><div class="fase0-item-text"><strong>Definição de materiais necessários</strong>Arquivos CAD, fotos, documentação técnica e referências que precisam ser fornecidas antes do kickoff</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="container">
+    <div class="section-header">
+      <p class="section-eyebrow">Cenários de Aplicação</p>
+      <h2 class="section-title">Três cenários, uma evolução<br>progressiva de capacidade</h2>
+      <p class="section-desc">Cada cenário responde a um uso principal — e inclui tudo do anterior. A escolha não é sobre tamanho, mas sobre o que a plataforma precisa fazer pelo seu negócio.</p>
+    </div>
+    <div class="packages-grid">
+      <div class="pkg-card">
+        <div class="pkg-num">Opção 01</div>
+        <div class="pkg-name">Demonstração Comercial</div>
+        <div class="pkg-tagline">Para reuniões, apresentações e explicação visual do sistema</div>
+        <div class="pkg-price-block"><div class="pkg-price">R$ 18.000</div><div class="pkg-installment">↗ Em até 3× de R$ 6.000</div></div>
+        <div class="pkg-divider"></div>
+        <ul class="pkg-items">
+          <li><span class="ck">✓</span><div><strong>Modelagem 3D fiel ao produto</strong>Arquitetura, módulos, gabinete e componentes principais com materiais PBR</div></li>
+          <li><span class="ck">✓</span><div><strong>Navegação 3D livre</strong>Exploração orbital com zoom por qualquer ângulo — sem roteiro fixo</div></li>
+          <li><span class="ck">✓</span><div><strong>Identificação visual de componentes</strong>Nomenclatura e destaque dos módulos principais</div></li>
+          <li><span class="ck">✓</span><div><strong>Entrega web + executável offline</strong>Acesso via browser e versão standalone sem internet</div></li>
+        </ul>
+      </div>
+      <div class="pkg-card featured">
+        <div class="pkg-num">Opção 02</div>
+        <div class="pkg-name">Demonstração Técnica Interativa</div>
+        <div class="pkg-tagline">Para venda consultiva, feiras e apresentações técnicas aprofundadas</div>
+        <div class="pkg-price-block"><div class="pkg-price">R$ 32.000</div><div class="pkg-installment">↗ Em até 4× de R$ 8.000</div></div>
+        <div class="pkg-divider"></div>
+        <ul class="pkg-items">
+          <li><span class="ck">✓</span><div><strong>Tudo da Opção 01</strong></div></li>
+          <li><span class="ck">✓</span><div><strong>Interatividade por componente</strong>Clique → ficha técnica com especificações detalhadas de cada módulo</div></li>
+          <li><span class="ck">✓</span><div><strong>Animações de funcionamento</strong>Ciclo de carga/descarga, fluxo de energia entre módulos</div></li>
+          <li><span class="ck">✓</span><div><strong>Modo apresentação guiado</strong>Roteiro pré-configurado com câmeras fixas e destaques por etapa</div></li>
+          <li><span class="ck">✓</span><div><strong>Compatibilidade touch</strong>Tablet, showrooms e feiras técnicas</div></li>
+        </ul>
+      </div>
+      <div class="pkg-card">
+        <div class="pkg-num">Opção 03</div>
+        <div class="pkg-name">Plataforma de Treinamento e Simulação</div>
+        <div class="pkg-tagline">Para uso contínuo, treinamento interno e demonstrações avançadas</div>
+        <div class="pkg-price-block"><div class="pkg-price">R$ 55.000</div><div class="pkg-installment">↗ Em até 6× de R$ 9.167</div></div>
+        <div class="pkg-divider"></div>
+        <ul class="pkg-items">
+          <li><span class="ck">✓</span><div><strong>Tudo da Opção 02</strong></div></li>
+          <li><span class="ck">✓</span><div><strong>Simulação de montagem</strong>Desmontagem e remontagem — ideal para treinamento de equipes técnicas</div></li>
+          <li><span class="ck">✓</span><div><strong>Comparação entre modelos</strong>Alternância entre versões com destaque dos diferenciais técnicos</div></li>
+          <li><span class="ck">✓</span><div><strong>Painel de dados técnicos</strong>Dashboard com capacidade, tensão, corrente — atualizável</div></li>
+          <li><span class="ck">✓</span><div><strong>Hospedagem + suporte 12 meses</strong>Domínio próprio, atualizações e suporte técnico incluídos</div></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="container">
+    <div class="section-header">
+      <p class="section-eyebrow">Comparativo Completo</p>
+      <h2 class="section-title">O que está incluído em cada cenário</h2>
+    </div>
+    <div class="compare-wrap">
+      <table>
+        <thead><tr>
+          <th style="width:44%">Funcionalidade</th>
+          <th>Opção 01<br><span style="color:#6b7280;font-weight:400">R$ 18k</span></th>
+          <th class="col-feat">Opção 02 ★<br><span style="font-weight:400">R$ 32k</span></th>
+          <th>Opção 03<br><span style="color:#6b7280;font-weight:400">R$ 55k</span></th>
+        </tr></thead>
+        <tbody>
+          <tr><td>Modelagem 3D fiel ao produto</td><td><span class="yes">✓</span></td><td class="col-feat"><span class="yes">✓</span></td><td><span class="yes">✓</span></td></tr>
+          <tr><td>Navegação 3D livre (orbital + zoom)</td><td><span class="yes">✓</span></td><td class="col-feat"><span class="yes">✓</span></td><td><span class="yes">✓</span></td></tr>
+          <tr><td>Identificação de componentes</td><td><span class="yes">✓</span></td><td class="col-feat"><span class="yes">✓</span></td><td><span class="yes">✓</span></td></tr>
+          <tr><td>Entrega web + offline</td><td><span class="yes">✓</span></td><td class="col-feat"><span class="yes">✓</span></td><td><span class="yes">✓</span></td></tr>
+          <tr><td>Interatividade por componente</td><td><span class="no">—</span></td><td class="col-feat"><span class="yes">✓</span></td><td><span class="yes">✓</span></td></tr>
+          <tr><td>Animações de funcionamento</td><td><span class="no">—</span></td><td class="col-feat"><span class="yes">✓</span></td><td><span class="yes">✓</span></td></tr>
+          <tr><td>Modo apresentação guiado</td><td><span class="no">—</span></td><td class="col-feat"><span class="yes">✓</span></td><td><span class="yes">✓</span></td></tr>
+          <tr><td>Compatibilidade touch / tablet</td><td><span class="no">—</span></td><td class="col-feat"><span class="yes">✓</span></td><td><span class="yes">✓</span></td></tr>
+          <tr><td>Simulação de montagem / treinamento</td><td><span class="no">—</span></td><td class="col-feat"><span class="no">—</span></td><td><span class="yes">✓</span></td></tr>
+          <tr><td>Comparação entre modelos</td><td><span class="no">—</span></td><td class="col-feat"><span class="no">—</span></td><td><span class="yes">✓</span></td></tr>
+          <tr><td>Painel de dados técnicos (dashboard)</td><td><span class="no">—</span></td><td class="col-feat"><span class="no">—</span></td><td><span class="yes">✓</span></td></tr>
+          <tr><td>Hospedagem + suporte 12 meses</td><td><span class="no">—</span></td><td class="col-feat"><span class="no">—</span></td><td><span class="yes">✓</span></td></tr>
+          <tr><td>Parcelamento máximo</td><td>3×</td><td class="col-feat">4×</td><td>6×</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="container">
+    <div class="section-header">
+      <p class="section-eyebrow">Condições de Pagamento</p>
+      <h2 class="section-title">Flexibilidade financeira<br>vinculada às entregas</h2>
+      <p class="section-desc">Todas as parcelas são atreladas aos marcos de entrega do projeto — você paga conforme recebe e valida cada fase.</p>
+    </div>
+    <div class="payment-table-wrap">
+      <div class="payment-row header-row">
+        <div class="payment-cell header-cell">Cenário</div>
+        <div class="payment-cell header-cell">Valor total</div>
+        <div class="payment-cell header-cell">Parcelado</div>
+        <div class="payment-cell header-cell">À vista (5% desc.)</div>
+      </div>
+      <div class="payment-row">
+        <div class="payment-cell pkg-cell">Opção 01 — Demonstração Comercial</div>
+        <div class="payment-cell price-cell">R$ 18.000</div>
+        <div class="payment-cell install-cell">Até 3× de R$ 6.000</div>
+        <div class="payment-cell avista-cell">R$ 17.100</div>
+      </div>
+      <div class="payment-row">
+        <div class="payment-cell pkg-cell">Opção 02 — Demonstração Técnica Interativa ★</div>
+        <div class="payment-cell price-cell">R$ 32.000</div>
+        <div class="payment-cell install-cell">Até 4× de R$ 8.000</div>
+        <div class="payment-cell avista-cell">R$ 30.400</div>
+      </div>
+      <div class="payment-row">
+        <div class="payment-cell pkg-cell">Opção 03 — Plataforma de Treinamento e Simulação</div>
+        <div class="payment-cell price-cell">R$ 55.000</div>
+        <div class="payment-cell install-cell">Até 6× de R$ 9.167</div>
+        <div class="payment-cell avista-cell">R$ 52.250</div>
+      </div>
+    </div>
+    <div class="payment-note">Pagamento via boleto bancário ou PIX. Parcelas vinculadas aos marcos de entrega: kickoff, aprovação de protótipo, entrega de versão interativa e homologação final. Prazos e parcelas detalhados no contrato.</div>
+  </div>
+</section>
+
+<section>
+  <div class="container">
+    <div class="section-header">
+      <p class="section-eyebrow">Por que a Plataforma Interativa</p>
+      <h2 class="section-title">Entregamos ferramentas,<br>não apenas visuais</h2>
+      <p class="section-desc">Cada decisão de projeto é orientada ao contexto em que a plataforma será usada — comercial, técnico ou de treinamento. Não ao portfólio.</p>
+    </div>
+    <div class="diff-grid">
+      <div class="diff-card"><div class="diff-icon">⚙️</div><div class="diff-title">Domínio técnico da ferramenta</div><div class="diff-desc">Construímos em Unreal Engine 5, não em ferramentas de apresentação. Isso determina o teto de qualidade visual e a amplitude de interatividade que conseguimos entregar.</div></div>
+      <div class="diff-card"><div class="diff-icon">🎯</div><div class="diff-title">Orientado ao uso real</div><div class="diff-desc">Cada entrega é projetada para um contexto específico: reunião comercial, feira técnica, apresentação a investidores ou treinamento interno. Não é decoração, é ferramenta de trabalho.</div></div>
+      <div class="diff-card"><div class="diff-icon">♻️</div><div class="diff-title">Ativo que cresce com o produto</div><div class="diff-desc">A plataforma é modular. À medida que a MeuBess lança novas versões ou configurações do produto, a plataforma é atualizada — sem recomeçar do zero.</div></div>
+      <div class="diff-card"><div class="diff-icon">✅</div><div class="diff-title">Processo com gates de aprovação</div><div class="diff-desc">Nenhuma fase avança sem validação do cliente. Protótipo, modelagem, interatividade e entrega final são aprovados em etapas — transparência total no desenvolvimento.</div></div>
+      <div class="diff-card"><div class="diff-icon">🔒</div><div class="diff-title">Propriedade intelectual do cliente</div><div class="diff-desc">Todo o projeto, arquivos-fonte e ativos 3D desenvolvidos são entregues ao cliente na conclusão. A MeuBess retém controle total sobre a plataforma.</div></div>
+      <div class="diff-card"><div class="diff-icon">🌍</div><div class="diff-title">Escalável para qualquer ambiente</div><div class="diff-desc">Da reunião de negócios ao estande de feira internacional. Do notebook ao totem touch de 85". Um projeto, múltiplas formas de impactar.</div></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="container">
+    <div class="section-header">
+      <p class="section-eyebrow">Nossa Equipe</p>
+      <h2 class="section-title">5 especialistas dedicados<br>a este desafio</h2>
+      <p class="section-desc">Reunimos profissionais de diferentes disciplinas para entregar uma plataforma que funciona com a mesma sofisticação que o produto que ela representa.</p>
+    </div>
+    <div class="team-intro">
+      <div class="team-intro-number">0<span>5</span></div>
+      <div class="team-intro-text">
+        <div class="team-intro-title">Uma equipe multidisciplinar completa</div>
+        <div class="team-intro-desc">Desenvolvimento 3D, consultoria técnica, infraestrutura web, design de experiência e gestão de projeto trabalhando de forma integrada — do briefing à entrega final. Cada profissional foi selecionado pela sua capacidade de resolver um elo específico do desafio.</div>
+      </div>
+    </div>
+    <div class="team-grid">
+      <div class="team-card"><div class="team-avatar av-blue">C</div><div class="team-name">Carlos</div><div class="team-role">DEV · Maquete 3D</div><div class="team-desc">Responsável pela modelagem e desenvolvimento da plataforma em Unreal Engine 5 — geometria, materiais, animações e interatividade.</div></div>
+      <div class="team-card"><div class="team-avatar av-purple">M</div><div class="team-name">Moisés</div><div class="team-role">Consultoria Técnica</div><div class="team-desc">Garante que a representação do produto seja tecnicamente precisa — especificações, nomenclaturas e fluxos de funcionamento.</div></div>
+      <div class="team-card"><div class="team-avatar av-green">N</div><div class="team-name">Nelson</div><div class="team-role">Estrutura Web</div><div class="team-desc">Infraestrutura de deploy, hospedagem, otimização de performance e integração da plataforma ao ambiente web.</div></div>
+      <div class="team-card"><div class="team-avatar av-gold">M</div><div class="team-name">Matheus</div><div class="team-role">Design · UX</div><div class="team-desc">Interface, identidade visual da plataforma, experiência do usuário e consistência estética em todos os pontos de contato.</div></div>
+      <div class="team-card"><div class="team-avatar av-gray">R</div><div class="team-name">Ruy</div><div class="team-role">Gestão de Projeto</div><div class="team-desc">Coordenação do processo, comunicação com o cliente, controle de escopo, prazos e qualidade das entregas.</div></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="container">
+    <div class="section-header">
+      <p class="section-eyebrow">Cronograma</p>
+      <h2 class="section-title">Timeline indicativa — Opção 02</h2>
+      <p class="section-desc">Cronograma de 10 semanas com entregas parciais e gates de aprovação em cada fase. A Opção 03 estende o prazo em 3–4 semanas adicionais.</p>
+    </div>
+    <div class="timeline">
+      <div class="tl-item"><div class="tl-dot tl-dot-purple"></div><div class="tl-weeks purple">Pré-início · Fase 0</div><div class="tl-phase">Diagnóstico Técnico e Escopo Funcional</div><div class="tl-desc">Reunião de alinhamento estruturado: mapa de funcionalidades, jornada de navegação, definição dos componentes prioritários e levantamento dos materiais de referência necessários</div></div>
+      <div class="tl-item"><div class="tl-dot"></div><div class="tl-weeks">Semanas 1–2</div><div class="tl-phase">Kickoff & Briefing</div><div class="tl-desc">Alinhamento técnico, definição dos componentes prioritários, coleta de arquivos de referência (CAD, desenhos técnicos, fotos do produto)</div></div>
+      <div class="tl-item"><div class="tl-dot"></div><div class="tl-weeks">Semanas 2–4</div><div class="tl-phase">Modelagem 3D</div><div class="tl-desc">Construção do modelo tridimensional em Unreal Engine 5 — estrutura, módulos, componentes internos e externos com materiais PBR</div></div>
+      <div class="tl-item"><div class="tl-dot"></div><div class="tl-weeks">Semanas 4–6</div><div class="tl-phase">Protótipo Interativo · Gate de aprovação</div><div class="tl-desc">Primeira versão navegável entregue para aprovação. Validação de fluxo, câmeras, fichas técnicas e identidade visual antes de avançar</div></div>
+      <div class="tl-item"><div class="tl-dot"></div><div class="tl-weeks">Semanas 6–8</div><div class="tl-phase">Animações & Interatividade Completa</div><div class="tl-desc">Implementação das animações de funcionamento, modo de apresentação guiado e refinamento completo da navegação</div></div>
+      <div class="tl-item"><div class="tl-dot"></div><div class="tl-weeks">Semanas 8–9</div><div class="tl-phase">Rodada de Revisão</div><div class="tl-desc">Ajustes com base no feedback da MeuBess — textos, comportamento de câmera, interações e refinamentos visuais</div></div>
+      <div class="tl-item"><div class="tl-dot"></div><div class="tl-weeks">Semanas 9–10</div><div class="tl-phase">Entrega & Homologação</div><div class="tl-desc">Versão final validada, entrega web (URL) e offline (executável), repasse dos arquivos-fonte e treinamento da equipe da MeuBess</div></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="container">
+    <div class="section-header">
+      <p class="section-eyebrow">Próximos Passos</p>
+      <h2 class="section-title">O que precisamos para começar</h2>
+      <p class="section-desc">Para calibrar o escopo com precisão antes de iniciar, recomendamos uma reunião de alinhamento técnico com foco nos pontos abaixo.</p>
+    </div>
+    <div class="steps-grid">
+      <div class="step-item"><div class="step-n">1</div><div>Objetivo central da plataforma — <strong>conversão comercial, treinamento técnico ou apresentação institucional a investidores</strong></div></div>
+      <div class="step-item"><div class="step-n">2</div><div>Quais modelos e versões do sistema de baterias serão representados na entrega inicial</div></div>
+      <div class="step-item"><div class="step-n">3</div><div>Disponibilidade de arquivos 3D, CAD, desenhos técnicos ou referências fotográficas do produto</div></div>
+      <div class="step-item"><div class="step-n">4</div><div>Componentes que demandam destaque especial, animação específica ou comportamento interativo customizado</div></div>
+      <div class="step-item"><div class="step-n">5</div><div>Ambientes de uso prioritários — <strong>notebook, tablet, totem touch, tela de projeção ou VR</strong></div></div>
+      <div class="step-item"><div class="step-n">6</div><div>Previsão de evolução do produto e necessidade de atualização futura da plataforma</div></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="container">
+    <div class="section-header">
+      <p class="section-eyebrow">Escopo e Limitações</p>
+      <h2 class="section-title">O que está incluído,<br>o que é opcional e o que não está</h2>
+      <p class="section-desc">Valores indicativos sujeitos a ajuste após a Fase 0, conforme complexidade do sistema, quantidade de componentes e nível de detalhe requerido.</p>
+    </div>
+    <p style="font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:16px;">Módulos Opcionais — Orçamento Complementar</p>
+    <div class="optional-grid">
+      <div class="optional-item"><div class="optional-icon">🥽</div><div><div class="optional-title">VR / AR</div><div class="optional-desc">Integração com headsets de realidade virtual e aumentada para experiências imersivas</div></div></div>
+      <div class="optional-item"><div class="optional-icon">📡</div><div><div class="optional-title">Dados em tempo real</div><div class="optional-desc">Integração com API ou SCADA para leitura e exibição de dados operacionais ao vivo</div></div></div>
+      <div class="optional-item"><div class="optional-icon">📱</div><div><div class="optional-title">App nativo iOS / Android</div><div class="optional-desc">Versão mobile dedicada com distribuição via App Store e Google Play</div></div></div>
+      <div class="optional-item"><div class="optional-icon">🖥️</div><div><div class="optional-title">Totem e telas de grande formato</div><div class="optional-desc">Adaptação para instalações físicas permanentes em showrooms ou feiras</div></div></div>
+      <div class="optional-item"><div class="optional-icon">🔄</div><div><div class="optional-title">Contrato de manutenção recorrente</div><div class="optional-desc">Atualizações periódicas conforme evolução do produto — novos modelos e configurações</div></div></div>
+      <div class="optional-item"><div class="optional-icon">🎬</div><div><div class="optional-title">Vídeos para redes sociais</div><div class="optional-desc">Produção de animações e renders destinados a conteúdo de marketing digital</div></div></div>
+    </div>
+    <p style="font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:48px;margin-bottom:16px;">Não incluso nesta proposta</p>
+    <ul class="not-included-list">
+      <li>Fornecimento de hardware (computadores, totens, headsets)</li>
+      <li>Validação de engenharia elétrica ou certificação normativa</li>
+      <li>Documentação técnica oficial do produto</li>
+      <li>Integração com sistemas internos (ERP, SCADA, CRM)</li>
+      <li>Atualização recorrente sem contrato de manutenção</li>
+      <li>Desenvolvimento de aplicativo nativo iOS / Android</li>
+      <li>Produção de vídeos avulsos para redes sociais</li>
+      <li>Dados em tempo real via API externa</li>
+    </ul>
+  </div>
+</section>
+
+<footer class="footer-comercial">
+  <div class="footer-inner">
+    <div>
+      <div class="footer-brand-name">Plataforma Interativa</div>
+      <div class="footer-brand-sub">Demonstração Técnica · Unreal Engine 5</div>
+      <div class="footer-contact"><a href="mailto:contato@maquetevirtual.com.br">contato@maquetevirtual.com.br</a></div>
+    </div>
+    <div class="footer-proposal">
+      <div class="footer-proposal-num">Proposta MV-2026-0001</div>
+      <div class="footer-proposal-info">Emitida em: Maio de 2026<br>Válida até: Junho de 2026<br>Cliente: MeuBess — Sistemas de Baterias</div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 Plataforma Interativa · Todos os direitos reservados</span>
+    <span>Documento confidencial · Uso exclusivo do cliente</span>
   </div>
 </footer>
+
 </body>
 </html>
